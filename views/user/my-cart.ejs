@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Cart</title>
+    <%- include('../headerfiles') %>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body onload="get_cart_count();get_cart_items();get_my_address();">
+<!-- Pre Loader -->
+<div class="page-wrapper">
+    <%- include('userheader') %>
+    <!-- Page Title -->
+    <section class="welcome-section">
+        <div class="auto-container">
+            <div class="row clearfix">
+
+                <!-- Content Column -->
+                <div class="content-column col-lg-8 offset-lg-2  col-md-12 col-sm-12">
+                    <div class="inner-column wowallow fadeInLeft" data-wow-delay="0ms" data-wow-duration="1500ms">
+                        <div class="sec-title-two sec-title">
+                            <h2>My <span>Cart</span></h2>
+                            <div class="separater"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="quotation-sec">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-12 col-md-12">
+                    <div id="result" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Modal -->
+    <div class="modal fade" id="addModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Details of Recipient</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="form">
+                        <div class="row clearfix">
+                            <div class="col-md-6 column">
+                                <div class="form-group">
+                                    <label for="location">Pick From:</label>
+                                    <input type="text" name="pick_from" id="pick_from" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-6 column">
+                                <div class="form-group">
+                                    <label for="location">Location:</label>
+                                    <input type="text" name="location" id="location" readonly class="form-control">
+                                </div>
+                            </div>
+
+                            <div class="col-md-12 column">
+                                <div class="form-group">
+                                    <label for="city">City:</label>
+                                    <input type="text" name="city" id="city" readonly class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-12 column">
+                                <div class="form-group">
+                                    <label for="recipient">Recipient Name</label>
+                                    <input type="text" name="recipient" id="recipient" placeholder="Recipient Name"
+                                           class="form-control" required data-msg-required="Recipient Name is required">
+                                </div>
+                            </div>
+                            <div class="col-md-12 column">
+                                <div class="form-group">
+                                    <label for="address">Recipient Address:</label>
+                                    <textarea rows="3" name="address" class="form-control" placeholder="Address"
+                                              required data-msg-required="Address is required"></textarea>
+                                </div>
+                            </div>
+                            <div class="col-md-12 column">
+                                <div class="form-group">
+                                    <label for="address">Payment Method:</label>
+                                    <input type="radio" name="pay_method" id="online" checked value="online"> <label
+                                            for="online">Online</label>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="contact-section-btn">
+                            <div class="form-group style-two mb-0">
+                                <input type="hidden" name="gt" id="gt"/>
+                                <button class="btn btn-danger" type="button" onclick="payment()"
+                                        data-loading-text="Please wait...">Submit
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <%- include('../footer'); %>
+</div>
+<%- include('../footer_scripts') %>
+<script>
+    function get_cart_items() {
+        var http = new XMLHttpRequest();
+        http.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                if (this.response != "no data") {
+                    var data = JSON.parse(this.response);
+                    var output = `<table class='table'><thead>
+<tr class="text-center">
+<th>#</th>
+<th>Item Name</th>
+<th>Photo 1</th>
+<th>Photo 2</th>
+<th>Description</th>
+<th>Weight</th>
+<th>Price</th>
+<th></th>
+</tr>
+</thead><tbody>`;
+                    var gt = 0;
+                    for (let i = 0; i < data.length; i++) {
+                        output += `<tr class="text-center">
+<td>${i + 1}</td>
+<td>${data[i].name}</td>
+<td><img src="/${data[i].photo1}" height="80" width="80"/> </td>
+<td><img src="/${data[i].photo2}" height="80" width="80"/> </td>
+<td>${data[i].description}</td>
+<td>${data[i].weight} kgs.</td>
+<td>&#x20b9; ${data[i].price}</td>
+<td><button class="btn btn-danger"><i class="fa fa-trash-o" onclick="del_cart(${data[i].id})"></i></button></td>
+</tr>`;
+                        gt += data[i].price
+                    }
+                    output += `<tr  class="text-center">
+                    <th colspan="5"></th>
+<th>Grand Total:</th>
+<td>&#x20b9; ${gt}</td>
+                </tr>
+<tr>
+<th colspan="7" class="text-right">
+<button class="btn btn-success btn-lg" onclick="show_billing_addr()">Proceed to Checkout <i class="flaticon-long-arrow-pointing-to-the-right"></i></button>
+</th>
+</tr>
+</tbody></table>`;
+                    document.getElementById("result").innerHTML = output;
+                    document.getElementById("gt").value = gt;
+                } else {
+                    document.getElementById("output").innerHTML = "<div class='alert alert-danger'>No item(s) in the cart</div>";
+                }
+            }
+            else{
+                document.getElementById("result").innerHTML = "<div class='alert alert-danger'>No item(s) added to the cart </div>";
+            }
+        }
+        http.open("get", "/users/get-cart-items", true);
+        http.send();
+    }
+
+    function get_my_address() {
+        var http = new XMLHttpRequest();
+        http.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                var data = JSON.parse(this.response);
+                document.getElementById("pick_from").value = data.address;
+            }
+        }
+        http.open("get", "/users/get_my_address", true);
+        http.send();
+    }
+
+    function show_billing_addr() {
+        $('#addModal').modal({
+            backdrop: 'static',
+            keyboard: false
+        })
+        var http = new XMLHttpRequest();
+        http.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                var data = JSON.parse(this.response);
+                document.getElementById("pick_from").value = data[0].address;
+                document.getElementById("location").value = data[0].loc_name;
+                document.getElementById("city").value = data[0].city;
+            }
+        }
+        http.open("get", "/users/get_adr_loc", true);
+        http.send();
+    }
+
+    const payment = () => {
+        $("#form").validate();
+        if($("#form").valid()){
+            // console.log(amount);
+            var amount = document.getElementById("gt").value;
+            //alert(amount);
+            let options = {
+                "key": "rzp_test_dRWiKHS7zr2Gki",
+                "amount": amount * 100,
+                "name": "Urban Drop",
+                "description": "Payment Gateway",
+                "image": "/images/logo.png",
+                "handler": function (response) {
+                    PlaceOrder(response.razorpay_payment_id, amount);
+                    // PlaceOrder(`'${response.razorpay_payment_id}'`, amount, book_id);
+                },
+                "prefill": {
+                    "name": "",
+                    "email": ""
+                },
+                "notes": {
+                    "address": ""
+                },
+                "theme": {
+                    "color": "#942436"
+                }
+            };
+
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+        }
+    }
+
+    const PlaceOrder = (ref_id, amount) => {
+        //alert(ref_id+" - "+ amount);
+
+        var formData = new FormData();
+        formData.append("amount", amount);
+        formData.append("ref_id", ref_id);
+        var elements=document.getElementById("form").elements;
+        for(let i=0;i<elements.length;i++){
+            if(elements[i].type!="button"){
+                formData.append(elements[i].name,elements[i].value);
+            }
+        }
+
+        var http = new XMLHttpRequest();
+        http.onreadystatechange = function () {
+            if (this.readyState === 4 && this.status === 200) {
+                // console.log(this.response);
+                if (this.response === "success") {
+                    window.location.href = "/users/thank-you";
+                } else {
+                    alert("Internal Server Error");
+                }
+            }
+        }
+        http.open("POST", "/users/place-new-order", true);
+        http.send(formData);
+    }
+    function del_cart(id){
+        if(confirm("Are you sure ?")){
+            var http=new XMLHttpRequest();
+            http.onreadystatechange = function (){
+                if(this.readyState ==4 && this.status == 200){
+                    if(this.response == "deleted"){
+                        window.location.reload();
+                    }
+                }
+            }
+            http.open("get","/users/del-cart?id="+id,true);
+            http.send();
+        }
+    }
+</script>
+</body>
+</html>

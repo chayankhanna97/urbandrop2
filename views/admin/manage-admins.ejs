@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manage Admins</title>
+    <%- include('headerfiles') %>
+</head>
+<body onload="getAdmins()">
+<!-- Pre Loader -->
+<div class="page-wrapper">
+    <%- include('adminheader') %>
+    <!-- Page Title -->
+    <div class="page-title-area">
+        <div class="container">
+            <div class="page-title-content">
+                <h2>Admins</h2>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><i class='ti-angle-right'></i></li>
+                    <li>Manage Admins</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- Start Quotation Area -->
+    <section class="quotation-sec">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 col-md-9">
+                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addModal"><i
+                                class="fa flaticon-plus-symbol"></i></button>
+
+                    <div id="result" class="mt-4"></div>
+
+                </div>
+            </div>
+        </div>
+        <!-- Modal -->
+        <div class="modal fade" id="addModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+             aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Add New Admin</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="form">
+                            <div class="row clearfix">
+                                <div class="col-md-6 column">
+                                    <div class="form-group">
+                                        <input type="text" name="username" class="form-control" placeholder="UserName"
+                                               required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 column">
+                                    <div class="form-group">
+                                        <input type="password" name="pass" class="form-control" placeholder="Password"
+                                               required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 column">
+                                    <div class="form-group">
+                                        <input type="text" name="fullname" class="form-control required"
+                                               placeholder="Full Name" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 column">
+                                    <div class="form-group">
+                                        <input type="email" name="email" class="form-control required email"
+                                               placeholder="Email" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 column">
+                                    <div class="form-group">
+                                        <input type="text" name="phone" class="form-control"
+                                               placeholder="Phone">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="contact-section-btn">
+                                <div class="form-group style-two mb-0">
+                                    <button class="bttn" type="button" onclick="insertAdmin()" data-loading-text="Please wait...">Submit
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <%- include('footer_scripts') %>
+</div>
+<script>
+    function insertAdmin(){
+      $("#form").validate();
+      if($("#form").valid()){
+          var elements=document.getElementById("form").elements;
+          var formdata=new FormData();
+          for (let i=0;i<elements.length; i++){
+              formdata.append(elements[i].name,elements[i].value);
+          }
+          var http=new XMLHttpRequest();
+          http.onreadystatechange = function (){
+              if(this.readyState ==4 && this.status == 200){
+                  if(this.response =="inserted"){
+                      alert("New row inserted");
+                      document.getElementById("form").reset();
+                  }
+              }
+          }
+          http.open("post","/admin/insert-admin",true);
+          http.send(formdata);
+      }
+    }
+    function getAdmins(){
+        var http=new XMLHttpRequest();
+        http.onreadystatechange = function (){
+            if(this.readyState ==4 && this.status == 200){
+                if(this.response!="no co-admin"){
+                    var data=JSON.parse(this.response);
+                    var output=`<table class='table'>
+<thead>
+<tr class='text-center'>
+<th>#</th>
+<th>Username</th>
+<th>Email</th>
+<th>Full Name</th>
+<th>Phone No.</th>
+</tr>
+</thead><tbody>`;
+                    for(i=0;i<data.length;i++){
+                        output+=`<tr class='text-center'>
+<td>${i+1}</yd>
+<td>${data[i].username}</td>
+<td>${data[i].email}</td>
+<td>${data[i].fullname}</td>
+<td>${data[i].phone}</td>
+</tr>`;
+                    }
+                    output+=`</tbody></table>`;
+                    document.getElementById("result").innerHTML = output;
+                }
+            }
+        }
+        http.open("get","/admin/get-admins",true);
+        http.send();
+    }
+</script>
+</body>
+</html>

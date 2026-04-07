@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>DP Login</title>
+    <%- include('../headerfiles') %>
+</head>
+<body>
+
+<div class="page-wrapper">
+    <%- include('publicheader'); %>
+    <section class="welcome-section">
+        <div class="auto-container">
+            <div class="row clearfix">
+
+                <!-- Content Column -->
+                <div class="content-column col-lg-8 offset-lg-2  col-md-12 col-sm-12">
+                    <div class="inner-column wowallow fadeInLeft" data-wow-delay="0ms" data-wow-duration="1500ms">
+                        <div class="sec-title-two sec-title">
+                            <h2>Delivery  <span>Partner Login</span></h2>
+                            <div class="separater"></div>
+                        </div>
+                        <div class="container">
+                            <div class="row justify-content-md-center">
+                                <div class="col-md-2"></div>
+                                <div class="col-md-8 col-lg-7 col-xl-6">
+                                    <!-- RD Mailform-->
+                                    <form id="form">
+                                        <div class="row align-items-md">
+
+                                            <div class="col-xl-12">
+                                                <div class="form-group">
+                                                    <label for="no">Phone No.</label>
+                                                    <input type="number" name="no" id="no" class="form-control" required placeholder="Phone No." data-msg-required="Phone No. is required">
+                                                </div>
+                                            </div>
+                                            <div class="col-xl-12">
+                                                <div class="form-group">
+                                                    <label for="pass">Password</label>
+                                                    <input type="password" name="pass" id="pass" class="form-control" placeholder="Password" required data-msg-required="Password is required">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-xl-12">
+                                                <div class="form-group">
+                                                    <button class="btn btn-round btn-danger" type="button" ONCLICK="login()">Submit</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('../footer')%>
+</div>
+<%- include('../footer_scripts')%>
+</body>
+<script>
+    function login(){
+        $("#form").validate();
+        if($("#form").valid()){
+            var formdata=new FormData();
+            var no=document.getElementById("no").value;
+            var pass = document.getElementById("pass").value;
+            formdata.append("no",no);
+            formdata.append("pass",pass);
+
+            var http=new XMLHttpRequest();
+            http.onreadystatechange = function (){
+                if(this.readyState ==4 && this.status == 200){
+                    //alert(this.response);
+                    if(this.response != "error"){
+                        swal("Success!", "Success!", "success");
+                        document.getElementById("form").reset();
+                        window.location.href="/dp/";
+                    }
+                    else if(this.response =="reject"){
+                        swal("Error!", "You can't login to your account!", "error");
+                        document.getElementById("form").reset();
+                    }
+                }
+            }
+            http.open("post","/dp-login_action",true);
+            http.send(formdata);
+        }
+    }
+</script>
+</html>

@@ -1,0 +1,26 @@
+<script src="/js/jquery.js"></script>
+<script src="/js/popper.min.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+<script src="/js/jquery.fancybox.js"></script>
+<script src="/js/appear.js"></script>
+<script src="/js/owl.js"></script>
+<script src="/js/wow.js"></script>
+<script src="/js/jquery-ui.js"></script>
+<script src="/js/script.js"></script>
+
+
+<script src="/dist/jquery.validate.js"></script>
+<script>
+    function get_cart_count(){
+        // alert();
+        var http=new XMLHttpRequest();
+        http.onreadystatechange = function (){
+            if(this.readyState==4 && this.status == 200){
+                document.getElementById("rcount").innerHTML = this.response;
+            }
+        }
+        http.open("get","/users/cart-count",true);
+        http.send();
+    }
+</script>

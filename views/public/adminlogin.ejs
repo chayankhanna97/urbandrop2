@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin Login</title>
+    <%- include('../headerfiles') %>
+</head>
+<body>
+<!-- Pre Loader -->
+<div class="page-wrapper">
+    <%- include('publicheader') %>
+    <!-- Page Title -->
+    <section class="welcome-section">
+        <div class="auto-container">
+            <div class="row clearfix">
+            </div>
+        </div>
+    </section>
+
+                <!-- Content Column -->
+                <div class="content-column col-lg-8 offset-lg-2  col-md-12 col-sm-12">
+                    <div class="inner-column wowallow fadeInLeft" data-wow-delay="0ms" data-wow-duration="1500ms">
+                        <div class="sec-title-two sec-title">
+                            <h2>Admin <span>Login</span></h2>
+                            <div class="separater"></div>
+                        </div>
+
+                        <section class="quotation-sec">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-2"></div>
+                <div class="col-lg-8 col-md-9">
+                    <form id="form">
+                        <div class="row clearfix">
+                            <div class="col-md-12 column">
+                                <div class="form-group">
+                                    <label for="username">User Name:</label>
+                                    <input type="text" name="username" id="username" class="form-control" value="" placeholder="User Name"
+                                           data-rule-required="true" data-msg-required="User Name is required">
+                                </div>
+                            </div>
+                            <div class="col-md-12 column">
+                                <div class="form-group">
+                                    <label for="pass">Password:</label>
+                                    <input type="password" name="pass" id="pass" class="form-control required" placeholder="Password"
+                                           data-rule-required="true" data-msg-required="Password is required">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="contact-section-btn">
+                            <div class="form-group style-two mb-0">
+                                <button class="btn btn-round btn-danger" type="button" onclick="checkLogin()" data-loading-text="Please wait...">LOGIN
+                                </button>
+                                <div id="error"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="shape_wrap">
+            <div class="shape-top"><img src="images/wave-shape-top.png" alt=""></div>
+            <div class="shape-bottom"><img src="images/wave-shape-bottom.png" alt=""></div>
+        </div>
+    </section>
+
+    <%- include('../footer'); %>
+    <script>
+        function checkLogin(){
+            $("#form").validate();
+            if($("#form").valid()){
+                var username=document.getElementById("username").value;
+                var pass = document.getElementById("pass").value;
+                var formdata=new FormData();
+                formdata.append("username",username);
+                formdata.append("password",pass);
+
+                var http=new XMLHttpRequest();
+                http.onreadystatechange = function (){
+                    if(this.readyState ==4 && this.status == 200){
+                        if(this.response !="error"){
+                            window.location.href ="/admin/";
+                        }
+                        else{
+                            document.getElementById("error").innerHTML ="<span class='error'>Incorrect Username or Password</div>";
+                        }
+                    }
+                }
+                http.open("post","/alogin_action",true);
+                http.send(formdata);
+            }
+        }
+    </script>
+</div>
+
+<%- include('../footer_scripts') %>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manage Delivery Partners</title>
+    <%- include('../headerfiles') %>
+</head>
+<body class="hidden-bar-wrapper" onload="getCities();">
+<!-- Pre Loader -->
+<div class="page-wrapper">
+    <%- include('publicheader') %>
+
+    <section class="welcome-section">
+        <div class="auto-container">
+            <div class="row clearfix">
+
+                <!-- Content Column -->
+                <div class="content-column col-lg-8 offset-lg-2  col-md-12 col-sm-12">
+                    <div class="inner-column wowallow fadeInLeft" data-wow-delay="0ms" data-wow-duration="1500ms">
+                        <div class="sec-title-two sec-title">
+                            <h2>Delivery  <span>Partner Signup</span></h2>
+                            <div class="separater"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-2"></div>
+                        <div class="col-lg-8 col-md-9">
+                            <form id="form">
+                                <div class="row clearfix">
+                                    <div class="col-md-6 column">
+                                        <div class="form-group">
+                                            <label for="name">Name:</label>
+                                            <input type="text" name="name" class="form-control"
+                                                   placeholder="Name" required
+                                                   data-msg-required="Name is required">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 column">
+                                        <div class="form-group">
+                                            <label for="name">Aadhar No.:</label>
+                                            <input type="number" name="aadhar" class="form-control"
+                                                   placeholder="Aadhar Card No." minlength="12" maxlength="12"
+                                                   required data-msg-required="Aadhar No. is required">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 column">
+                                        <div class="form-group">
+                                            <label for="Cno">Contact No.:</label>
+                                            <input type="number" name="cno" id="cno" data-rule-required="true"
+                                                   class="form-control"
+                                                   data-msg-required="Contact No. is required" minlength="10" maxlength="13"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 column">
+                                        <div class="form-group">
+                                            <label for="Cno">City:</label>
+                                            <div id="getcities"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 column">
+                                        <div class="form-group">
+                                            <label for="email">Email:</label>
+                                            <input type="email" name="email" id="email" class="form-control" required data-msg-required="Email is required"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 column">
+                                        <div class="form-group">
+                                            <label for="pass">Enter Password</label>
+                                            <input type="password" name="pass" id="pass" class="form-control" minlength="6" placeholder="Password"
+                                                   required data-msg-required="Password is required">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 column">
+                                        <div class="form-group">
+                                            <label for="cpass">Enter Confirm Password</label>
+                                            <input type="password" name="cpass" id="cpass" class="form-control" minlength="6" placeholder="Confirm Password"
+                                                   required data-msg-required="Confirm Password is required" data-rule-equalto="#pass">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 column">
+                                        <div class="form-group">
+                                            <label for="photo">Photo:</label>
+                                            <input type="file" name="photo" id="photo" data-rule-required="true"
+                                                   data-msg-required="Photo is required"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="contact-section-btn">
+                                    <div class="form-group style-two mb-0">
+                                        <button class="btn btn-round btn-danger" type="button" onclick="insertDP()">Submit</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('../footer'); %>
+    <%- include('../footer_scripts') %>
+</div>
+<script>
+    function insertDP() {
+        $("#form").validate();
+        if ($("#form").valid()) {
+            var elements = document.getElementById("form").elements;
+            var formdata = new FormData();
+            for (let i = 0; i < elements.length; i++) {
+                if (elements[i] != "button") {
+                    if (elements[i].type == "file")
+                        formdata.append(elements[i].name, elements[i].files[0]);
+                    formdata.append(elements[i].name, elements[i].value);
+                }
+            }
+            var http = new XMLHttpRequest();
+            http.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    if(this.response=="inserted"){
+                        document.getElementById("form").reset();
+                        swal("Success!", "Registration Successful. Pending Admin's Approval!", "success");
+
+                    }
+                    else{
+                        swal("Error!", "Phone No. already Exists", "error");
+
+                    }
+                }
+            }
+            http.open("post", "/dp-signup", true);
+            http.send(formdata);
+        }
+    }
+
+    function getCities() {
+        var http = new XMLHttpRequest();
+        http.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                if (this.response != "no data") {
+                    //alert(this.response)
+                    var data = JSON.parse(this.response);
+                    var output = `<select name='city' class='form-control' required data-msg-required='City is required'> <option value=''>Select:</option>`;
+                    for (i = 0; i < data.length; i++) {
+                        output += `<option>${data[i].name}</option>`;
+                    }
+                    output += `</select>`;
+                    document.getElementById("getcities").innerHTML = output;
+                } else {
+                    document.getElementById("getcities").innerHTML = "<div class='alert alert-danger'>No data found</div>";
+                }
+            }
+        }
+        http.open("get", "/admin/get-cities", true);
+        http.send();
+    }
+
+
+</script>
+</body>
+</html>

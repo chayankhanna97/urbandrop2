@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>DP Home</title>
+    <%- include('../headerfiles') %>
+</head>
+<body onload="get_daily_orders()">
+<!-- Pre Loader -->
+<div class="page-wrapper">
+    <%- include('dpheader') %>
+    <section class="welcome-section">
+        <div class="auto-container">
+            <div class="row clearfix">
+
+                <!-- Content Column -->
+                <div class="content-column col-lg-8 offset-lg-2  col-md-12 col-sm-12">
+                    <div class="inner-column wowallow fadeInLeft" data-wow-delay="0ms" data-wow-duration="1500ms">
+                        <div class="sec-title-two sec-title">
+                            <h2>Delivery Partner <span>Dashboard</span></h2>
+                            <div class="separater"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-12 col-md-12">
+                            <div id="output" class="mt-4"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Modal -->
+                <div class="modal fade" id="addModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+                     aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="exampleModalLabel">Update Status</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="form">
+                                    <div class="row clearfix">
+                                        <div class="col-md-12 column">
+                                            <div class="form-group">
+                                                <input type="hidden" name="order" id="order">
+                                                <label for="recipient_person">Recipient Person's Name: </label>
+                                                <input type="text" class="form-control" name="recipient_person"
+                                                       id="recipient_person" required
+                                                       data-msg-required="Name is required"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="contact-section-btn">
+                                        <div class="form-group style-two mb-0">
+                                            <button class="bttn" type="button" onclick="update_order()"
+                                                    data-loading-text="Please wait...">Submit
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <%- include('../footer'); %>
+</div>
+<%- include('../footer_scripts') %>
+<script>
+    function get_daily_orders() {
+        var http = new XMLHttpRequest();
+        http.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                if (this.response != "zero") {
+                    var data = JSON.parse(this.response);
+                    var output = `<table class='table'><thead>
+<tr class="text-center">
+<th>Sr. No.</th>
+<th>Order Date & Time</th>
+<th>Pick Up From</th>
+<th>Recipient Name</th>
+<th>Recipient Address</th>
+<th>City</th>
+<th>Grand Total</th>
+<th>Change Status</th>
+</tr>
+</thead> <tbody>`;
+                    for (let i = 0; i < data.length; i++) {
+                        output += `<tr class="text-center">
+<td>${i + 1}</td>
+<td>${data[i].odatetime}</td>
+<td>${data[i].pick_from}</td>
+<td>${data[i].recipient_name}</td>
+<td>${data[i].recipient_address}</td>
+<td>${data[i].city}</td>
+<td>&#x20b9; ${data[i].grand_total}</td>
+<td><button class="btn btn-primary" onclick="show_modal(${data[i].order_id})">Delivered</button></td>
+</tr>`;
+                        document.getElementById("output").innerHTML = output;
+                    }
+                    output += `</tbody></table>`;
+                    document.getElementById("output").innerHTML = output;
+                } else {
+                    document.getElementById("output").innerHTML = "<div class='alert alert-danger'>No data found</div>"
+                }
+            }
+        }
+        http.open("get", "/dp/get-assigned-orders", true);
+        http.send();
+    }
+
+    function show_modal(order) {
+        $("#addModal").modal("show");
+        document.getElementById("order").value = order;
+    }
+
+    function update_order() {
+        $("#form").validate();
+        if ($("#form").valid()) {
+            var order = document.getElementById("order").value;
+            var recipient_person = document.getElementById("recipient_person").value;
+            var formdata = new FormData();
+            formdata.append("order", order);
+            formdata.append("recipient_person", recipient_person);
+            var http = new XMLHttpRequest();
+            http.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    if (this.response == "delivered") {
+                        get_daily_orders();
+                        $("#addModal").modal('hide')
+                    }
+                }
+            }
+            http.open("post", "/dp/update-order", true);
+            http.send(formdata)
+        }
+    }
+</script>
+</body>
+</html>

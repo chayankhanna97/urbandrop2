@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Thank You</title>
+    <%- include('../headerfiles') %>
+</head>
+<body onload="get_cart_count()">
+<!-- Pre Loader -->
+<div class="page-wrapper">
+    <%- include('userheader') %>
+    <section class="welcome-section">
+        <div class="auto-container">
+            <div class="row clearfix">
+
+                <!-- Content Column -->
+                <div class="content-column col-lg-8 offset-lg-2  col-md-12 col-sm-12">
+                    <div class="inner-column wowallow fadeInLeft" data-wow-delay="0ms" data-wow-duration="1500ms">
+                        <div class="sec-title-two sec-title">
+                            <h2>Order<span>Placed</span></h2>
+                            <div class="separater"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page Title -->
+    <div class="page-title-area">
+        <div class="container">
+            <div class="page-title-content">
+                <h2>Thank You</h2>
+                <ul>
+                    <li> <a href="/users/">Home</a> / Order Confirmation</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <section class="quotation-sec">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-6 col-md-6">
+                    <img src="/images/order_confirmation.gif" class="img-thumbnail"/>
+                </div>
+            </div>
+        </div>
+    </section>
+    <%- include('../footer'); %>
+</div>
+<%- include('../footer_scripts') %>
+
+</body>
+</html>

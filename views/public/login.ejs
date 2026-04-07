@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Login</title>
+    <%- include('../headerfiles') %>
+</head>
+<body>
+<!-- Pre Loader -->
+<div class="page-wrapper">
+    <%- include('publicheader'); %>
+    <section class="welcome-section">
+        <div class="auto-container">
+            <div class="row clearfix">
+
+                <!-- Content Column -->
+                <div class="content-column col-lg-8 offset-lg-2  col-md-12 col-sm-12">
+                    <div class="inner-column wowallow fadeInLeft" data-wow-delay="0ms" data-wow-duration="1500ms">
+                        <div class="sec-title-two sec-title">
+                            <h2>User <span>Login</span></h2>
+                            <div class="separater"></div>
+                        </div>
+
+
+
+
+                        <!-- Start About Section -->
+    <section class="forms-sec inner-content-wrapper ">
+        <div class="container">
+            <div class="row justify-content-md-center">
+                <div class="col-md-2"></div>
+                <div class="col-md-8 col-lg-7 col-xl-6">
+                    <!-- RD Mailform-->
+                    <form id="form">
+                        <div class="row align-items-md">
+
+                            <div class="col-xl-12">
+                                <div class="form-group">
+                                    <label for="email">Email</label>
+                                    <input type="email" name="email" id="email" class="form-control" required placeholder="Email" data-msg-required="Email is required">
+                                </div>
+                            </div>
+                            <div class="col-xl-12">
+                                <div class="form-group">
+                                    <label for="pass">Password</label>
+                                    <input type="password" name="pass" id="pass" class="form-control" placeholder="Password" required data-msg-required="Password is required">
+                                </div>
+                            </div>
+
+                            <div class="col-xl-12">
+                                <div class="form-group">
+                                    <button class="btn btn-round btn-danger" type="button" ONCLICK="login()">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </section>
+    <!-- End About Section -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('../footer')%>
+</div>
+<%- include('../footer_scripts')%>
+</body>
+<script>
+    function login(){
+        $("#form").validate();
+        if($("#form").valid()){
+            var formdata=new FormData();
+            var email=document.getElementById("email").value;
+            var pass = document.getElementById("pass").value;
+            formdata.append("email",email);
+            formdata.append("pass",pass);
+
+            var http=new XMLHttpRequest();
+            http.onreadystatechange = function (){
+                if(this.readyState ==4 && this.status == 200){
+                    if(this.response == "error"){
+                        swal("Error!", "Invalid Email Id or Password!", "error");
+                        document.getElementById("form").reset();
+                    }
+                    else{
+                        swal("Success!", "Success!", "success");
+                        document.getElementById("form").reset();
+                        window.location.href="/users/";
+                    }
+                }
+            }
+            http.open("post","/login_action",true);
+            http.send(formdata);
+        }
+    }
+</script>
+</html>

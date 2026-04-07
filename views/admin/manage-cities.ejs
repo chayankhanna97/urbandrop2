@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manage Cities</title>
+    <%- include('../headerfiles') %>
+</head>
+<body onload="getCities()">
+<!-- Pre Loader -->
+<div class="page-wrapper">
+    <%- include('adminheader') %>
+    <section class="welcome-section">
+        <div class="auto-container">
+            <div class="row clearfix">
+            </div>
+        </div>
+    </section>
+    <!-- Page Title -->
+    <div class="page-title-area">
+        <div class="container">
+            <div class="page-title-content">
+                <h2>Cities</h2>
+                <ul>
+                    <li><a href="/admin">Home</a> / Manage Cities</li>
+
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <section class="quotation-sec">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 col-md-9">
+                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addModal"><i
+                                class="fa fa-plus-circle"></i></button>
+                    <div class="container">
+                        <div id="result" class="mt-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal -->
+        <div class="modal fade" id="addModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+             aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Add New City</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="form">
+                            <div class="row clearfix">
+                                <div class="col-md-12 column">
+                                    <div class="form-group">
+                                        <select name="state" class="form-control" required
+                                                data-msg-required="State is required">
+                                            <option value="">Select:</option>
+                                            <option>Punjab</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 column">
+                                    <div class="form-group">
+                                        <input type="text" name="cname" class="form-control" placeholder="City Name"
+                                               required data-msg-required="City name is required">
+                                    </div>
+                                </div>
+                                <div class="col-md-12 column">
+                                    <div class="form-group">
+                                        <input type="text" name="pincode" class="form-control" placeholder="Pin code"
+                                               required data-msg-required="Pin code is required">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="contact-section-btn">
+                                <div class="form-group style-two mb-0">
+                                    <button class="bttn" type="button" onclick="insertCity()"
+                                            data-loading-text="Please wait...">Submit
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <%- include('../footer'); %>
+    <%- include('../footer_scripts') %>
+</div>
+<script>
+    function insertCity() {
+        $("#form").validate();
+        if ($("#form").valid()) {
+            var elements = document.getElementById("form").elements;
+            var formdata = new FormData();
+            for (let i = 0; i < elements.length; i++) {
+                formdata.append(elements[i].name, elements[i].value);
+            }
+            var http = new XMLHttpRequest();
+            http.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    if (this.response == "inserted") {
+                        // alert("New row inserted");
+                        document.getElementById("form").reset();
+                        $("#addModal").modal('hide');
+                        getCities();
+                    }
+                }
+            }
+            http.open("post", "/admin/insert-city", true);
+            http.send(formdata);
+        }
+    }
+
+    function getCities() {
+        var http = new XMLHttpRequest();
+        http.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                if (this.response != "no data") {
+                    var data = JSON.parse(this.response);
+                    var output = `<table class='table table-striped '>
+<thead>
+<tr class='text-center'>
+<th>#</th>
+<th>State</th>
+<th>City</th>
+<th>Pin code</th>
+<th>Delete</th>
+
+</tr>
+</thead><tbody>`;
+                    for (i = 0; i < data.length; i++) {
+                        output += `<tr class='text-center'>
+<td>${i + 1}</yd>
+<td>${data[i].state}</td>
+<td>${data[i].name}</td>
+<td>${data[i].pincode}</td>
+<td>
+<button class='btn btn-danger' onclick="del_city('${data[i].name}')"><i class='fa fa-trash-o'></i></button></td>
+</tr>`;
+                    }
+                    output += `</tbody></table>`;
+                    document.getElementById("result").innerHTML = output;
+                } else {
+                    document.getElementById("result").innerHTML = "<div class='alert alert-danger'>No data found</div>";
+                }
+            }
+        }
+        http.open("get", "/admin/get-cities", true);
+        http.send();
+    }
+
+    function del_city(city) {
+        if (confirm('Are you sre ?')) {
+            var http = new XMLHttpRequest();
+            http.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    alert(this.response);
+                    if (this.response !== "error") {
+                        getCities();
+                    } else {
+                        alert("This city is used by same other table. Can't be deleted");
+                    }
+                }
+            }
+            http.open("get", "/admin/del_city?q=" + city, true);
+            http.send();
+        }
+
+    }
+</script>
+</body>
+</html>

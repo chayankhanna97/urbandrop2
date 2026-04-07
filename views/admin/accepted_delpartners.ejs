@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manage Admins</title>
+    <%- include('../headerfiles') %>
+</head>
+<body onload="getDP()">
+<!-- Pre Loader -->
+<div class="page-wrapper">
+    <%- include('adminheader') %>
+    <!-- Page Title -->
+    <section class="welcome-section">
+        <div class="auto-container">
+            <div class="row clearfix">
+            </div>
+        </div>
+    </section>
+    <!-- End Page Title -->
+    <!-- Start About Section -->
+    <section class="contact-sec inner-content-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 col-md-12">
+                    <div id="output"></div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+    <!-- End About Section -->
+
+
+    <%- include('../footer'); %>
+</div>
+
+<%- include('../footer_scripts') %>
+<script>
+    function getDP() {
+        var http = new XMLHttpRequest();
+        http.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                if (this.response != "no data") {
+                    var data = JSON.parse(this.response);
+                    var output = `<table class='table'><thead>
+<tr class='text-center'>
+<th>#</th>
+<th>Name</th>
+<th>Aadhar Card No.</th>
+<th>Photo</th>
+<th>Contact No.</th>
+<th>City</th>
+<th>Email Id</th>
+</tr>
+</thead><tbody>`;
+                    for (let i = 0; i < data.length; i++) {
+                        output += `<tr class="text-center">
+<td>${i + 1}</td>
+<td>${data[i].name}</td>
+<td>${data[i].aadhar_no}</td>
+<td><img src='/${data[i].photo}' height='80' width='80'/></td>
+<td>+91 ${data[i].contact_no}</td>
+<td>${data[i].city}</td>
+<td>${data[i].email}</td>
+</tr>`;
+                    }
+                    output += `</tbody></table>`;
+                    document.getElementById("output").innerHTML = output;
+                }
+                else{
+                    document.getElementById("output").innerHTML ="<div class='alert alert-danger'>No pending Request(s)</div>";
+                }
+            }
+        }
+        http.open("get", "/admin/get_accepted_partners", true);
+        http.send();
+    }
+
+    function app_unapp_dp(id, action,email) {
+        alert(email);
+        if (confirm('Are you sure ?')) {
+            var http = new XMLHttpRequest();
+            http.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    if(this.response =="sent"){
+                        swal("success!","Email sent to the delivery partner","success")
+                        window.location.reload();
+                    }
+
+                }
+            }
+            http.open("get", "/admin/update-status-dp?id=" + id + "&ac=" + action+"&e="+email, true);
+            http.send();
+        }
+    }
+</script>
+</body>
+</html>
